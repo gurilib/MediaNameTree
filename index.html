@@ -301,7 +301,7 @@ function buildJoin(){
     if(!claudeDb){m.textContent='아직 연결 중이에요. 잠시 후 다시 눌러 주세요';return}
     $('#go').disabled=true;m.textContent='걸고 있어요…';
     try{await claudeDb.collection('ornaments').add({name,color:col,t:Date.now()});m.textContent='✨ 트리에 걸렸어요! 키오스크 화면을 확인해 보세요';$('#nm').value='';upd();setTimeout(()=>{$('#go').disabled=false},15000);$('#go').textContent='15초 뒤 다시 걸 수 있어요'}
-    catch(e){m.textContent='걸지 못했어요. 잠시 후 다시 시도해 주세요';$('#go').disabled=false}
+    catch(e){m.textContent='걸지 못했어요. 잠시 후 다시 시도해 주세요 ['+(sb?((e&&(e.message||e.code))||'오류'):(typeof supabase==='undefined'?'라이브러리 로드 실패':'설정값 없음'))+']';$('#go').disabled=false}
   };
 }
 
@@ -333,7 +333,7 @@ if(mode==='kiosk')buildKiosk();else if(mode==='join')buildJoin();else buildAdmin
 (async()=>{
   if(typeof supabase==='undefined'||SUPABASE_URL.includes('여기에')){const m=mode==='kiosk'?$('#cnt'):$('#ap')||$('#msg');if(m)m.textContent='Supabase 설정이 필요해요';return}
   sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  load=async()=>{const{data,error}=await sb.from('ornaments').select('id,name,color,created_at').order('created_at',{ascending:true}).limit(400);if(error)return;
+  load=async()=>{const{data,error}=await sb.from('ornaments').select('id,name,color,created_at').order('created_at',{ascending:true}).limit(400);if(error){console.error(error);return}
     items=data.filter(x=>typeof x.name==='string'&&/^#[0-9a-f]{6}$/i.test(x.color||''));render()};
   await load();
   sb.channel('ornaments').on('postgres_changes',{event:'*',schema:'public',table:'ornaments'},load).subscribe();
