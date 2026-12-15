@@ -313,7 +313,8 @@ if(/dbg/.test(location.search)){const d=document.createElement('div');d.style.cs
 try{const m=/Chrom(?:e|ium)\/(\d+)/.exec(navigator.userAgent),ok=window.CSS&&CSS.supports&&CSS.supports('-webkit-background-clip','text')&&CSS.supports('filter','drop-shadow(0 0 1px red)')&&m&&+m[1]>=100;if(ok)document.documentElement.classList.add('fx2')}catch(e){}
 const mx=(c,w,p)=>{const h=c.replace('#',''),v=[0,2,4].map(i=>parseInt(h.substr(i,2),16)),t=w==='w'?255:0;return 'rgb('+v.map(n=>Math.round(n*(1-p)+t*p)).join(',')+')'};
 const gg=c=>{const h=c.replace('#',''),v=[0,2,4].map(i=>parseInt(h.substr(i,2),16));return 'rgba('+v.join(',')+',.7)'};
-const lg=c=>`linear-gradient(175deg,${mx(c,'w',.5)} 0%,${c} 34%,${mx(c,'b',.2)} 62%,${mx(c,'w',.18)} 100%)`;
+const fx2=()=>document.documentElement.classList.contains('fx2');
+const lg=c=>!fx2()?'none':`linear-gradient(175deg,${mx(c,'w',.5)} 0%,${c} 34%,${mx(c,'b',.2)} 62%,${mx(c,'w',.18)} 100%)`;
 function dims(it,fs){const a=[...it.name].length;return[a*fs*1.12+18,fs*1.15+26]}
 function renderKiosk(){
   const n=items.length,fs=Math.max(22,Math.round(60-3.6*Math.sqrt(n))),ids=new Set(items.map(x=>x.id)),LP=layout(items,fs);
