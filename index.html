@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;background:var(--ink);color:#f4ecd8;font-family:v
 .o.drop{animation:drop 2.6s cubic-bezier(.3,.7,.3,1) both;z-index:5}
 .str{position:absolute;left:50%;top:0;width:2px;height:16px;margin-left:-1px;background:linear-gradient(#f6e3a2,#b98a2f)}
 .str::before{content:"";position:absolute;left:50%;top:-6px;width:10px;height:10px;margin-left:-5px;border:2px solid #e8c25a;border-radius:50%;box-sizing:border-box}
-.nm{--f:drop-shadow(0 0 1px rgba(26,10,3,.95)) drop-shadow(0 0 1px rgba(26,10,3,.95)) drop-shadow(0 0 1px rgba(26,10,3,.9)) drop-shadow(0 3px 2px rgba(0,0,0,.7)) drop-shadow(0 0 8px color-mix(in srgb,var(--gc,#f1c453) 70%,transparent));filter:var(--f);position:absolute;left:0;right:0;top:15px;text-align:center;font-family:var(--serif);font-weight:700;line-height:1.1;white-space:nowrap;color:transparent;-webkit-background-clip:text;background-clip:text;letter-spacing:.05em}
+.nm{--f:drop-shadow(0 0 1px rgba(26,10,3,.95)) drop-shadow(0 0 1px rgba(26,10,3,.95)) drop-shadow(0 0 1px rgba(26,10,3,.9)) drop-shadow(0 3px 2px rgba(0,0,0,.7)) drop-shadow(0 0 8px var(--gg,rgba(241,196,83,.7)));filter:var(--f);position:absolute;left:0;right:0;top:15px;text-align:center;font-family:var(--serif);font-weight:700;line-height:1.1;white-space:nowrap;color:transparent;-webkit-background-clip:text;background-clip:text;letter-spacing:.05em}
 .pvt{position:relative;top:0;left:0;right:0;font-size:50px;margin:14px auto 6px;width:max-content;max-width:100%}
 .o.drop .nm{animation:glow 2.6s ease-out}
 @keyframes drop{0%{transform:translateY(-1350px) scale(.4);opacity:0}15%{opacity:1}70%{transform:translateY(0) scale(1.35)}85%{transform:translateY(10px) scale(1.1)}100%{transform:none}}
@@ -83,7 +83,8 @@ const $=s=>document.querySelector(s);
 const mode=location.hash==='#join'?'join':location.hash==='#admin'?'admin':'kiosk';
 addEventListener('hashchange',()=>location.reload());
 let items=[],ready=false,col=null;
-const shade=c=>`radial-gradient(circle at 33% 24%,rgba(255,255,255,.95) 0,rgba(255,255,255,.55) 5%,rgba(255,255,255,0) 15%),radial-gradient(ellipse 60% 22% at 58% 88%,rgba(255,235,200,.3),transparent),radial-gradient(circle at 42% 38%,${c} 0,color-mix(in srgb,${c} 68%,#000) 62%,color-mix(in srgb,${c} 22%,#000) 100%)`;
+const mxs=(c,p)=>{const h=c.replace('#',''),v=[0,2,4].map(i=>parseInt(h.substr(i,2),16));return 'rgb('+v.map(n=>Math.round(n*(1-p))).join(',')+')'};
+const shade=c=>`radial-gradient(circle at 33% 24%,rgba(255,255,255,.95) 0,rgba(255,255,255,.55) 5%,rgba(255,255,255,0) 15%),radial-gradient(ellipse 60% 22% at 58% 88%,rgba(255,235,200,.3),transparent),radial-gradient(circle at 42% 38%,${c} 0,${mxs(c,.32)} 62%,${mxs(c,.78)} 100%)`;
 
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080),st=$('#stage');st.style.transform=`scale(${s})`;st.style.left=(innerWidth-1920*s)/2+'px';st.style.top=(innerHeight-1080*s)/2+'px'}
 const SC=1080/1390,OXs=540,OYs=-270*SC;
@@ -307,7 +308,9 @@ function layout(items,fs){
   decoKick();return P}
 function pos(c){const u=(0.5+c*0.7548776662)%1,v=(0.5+c*0.5698402910)%1,y=500+Math.sqrt(u)*930,hw=EDGE(y)*.8;return[540+(v-.5)*2*hw,y]}
 const els=new Map();
-const lg=c=>`linear-gradient(175deg,color-mix(in srgb,${c} 50%,#fff) 0%,${c} 34%,color-mix(in srgb,${c} 80%,#000) 62%,color-mix(in srgb,${c} 82%,#fff) 100%)`;
+const mx=(c,w,p)=>{const h=c.replace('#',''),v=[0,2,4].map(i=>parseInt(h.substr(i,2),16)),t=w==='w'?255:0;return 'rgb('+v.map(n=>Math.round(n*(1-p)+t*p)).join(',')+')'};
+const gg=c=>{const h=c.replace('#',''),v=[0,2,4].map(i=>parseInt(h.substr(i,2),16));return 'rgba('+v.join(',')+',.7)'};
+const lg=c=>`linear-gradient(175deg,${mx(c,'w',.5)} 0%,${c} 34%,${mx(c,'b',.2)} 62%,${mx(c,'w',.18)} 100%)`;
 function dims(it,fs){const a=[...it.name].length;return[a*fs*1.12+18,fs*1.15+26]}
 function renderKiosk(){
   const n=items.length,fs=Math.max(22,Math.round(60-3.6*Math.sqrt(n))),ids=new Set(items.map(x=>x.id)),LP=layout(items,fs);
@@ -315,7 +318,7 @@ function renderKiosk(){
   items.forEach((it,i)=>{
     let e=els.get(it.id);const[w,h]=dims(it,fs);
     if(!e){e=document.createElement('div');e.className='o';e.innerHTML='<div class="sw"><i class="str"></i><b class="nm"></b></div>';
-      const b=e.querySelector('.nm');b.textContent=it.name;b.style.backgroundImage=lg(it.color);b.style.setProperty('--gc',it.color);
+      const b=e.querySelector('.nm');b.textContent=it.name;b.style.backgroundImage=lg(it.color);b.style.setProperty('--gc',it.color);b.style.setProperty('--gg',gg(it.color));
       e.querySelector('.sw').style.animationDelay=(-(i%7)*.7)+'s';
       if(ready){e.classList.add('drop');setTimeout(()=>e.classList.remove('drop'),2700)}
       $('#orn').appendChild(e);els.set(it.id,e)}
@@ -333,7 +336,7 @@ function buildJoin(){
   <input type="text" id="nm" maxlength="8" placeholder="이름 (최대 8자)" autocomplete="off">
   <div style="height:16px"></div><button id="go">트리에 걸기</button><div class="msg" id="msg"></div></div></div>`;
   col=COLORS[1][1];
-  const pv=$('#pv'),upd=()=>{pv.textContent=$('#nm').value.trim()||'이름';pv.style.backgroundImage=lg(col);pv.style.setProperty('--gc',col)};
+  const pv=$('#pv'),upd=()=>{pv.textContent=$('#nm').value.trim()||'이름';pv.style.backgroundImage=lg(col);pv.style.setProperty('--gc',col);pv.style.setProperty('--gg',gg(col))};
   document.querySelectorAll('input[name=c]').forEach(r=>r.onchange=()=>{col=r.value;upd()});
   $('#nm').oninput=upd;
   $('#go').onclick=async()=>{
